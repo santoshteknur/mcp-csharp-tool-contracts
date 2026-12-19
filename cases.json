@@ -1,0 +1,72 @@
+[
+  {
+    "id": "plain",
+    "expected": true,
+    "trace": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Ticket 17"
+        }
+      ]
+    }
+  },
+  {
+    "id": "explicit",
+    "expected": true,
+    "trace": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Ready"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "id": "error",
+    "expected": false,
+    "trace": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Unavailable"
+        }
+      ],
+      "isError": true
+    }
+  },
+  {
+    "id": "blank",
+    "expected": false,
+    "trace": {
+      "content": [
+        {
+          "type": "text",
+          "text": "  "
+        }
+      ]
+    }
+  },
+  {
+    "id": "invalid-flag",
+    "expected": false,
+    "trace": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Ready"
+        }
+      ],
+      "isError": null
+    }
+  },
+  {
+    "id": "empty",
+    "expected": false,
+    "trace": {
+      "content": []
+    }
+  }
+]
