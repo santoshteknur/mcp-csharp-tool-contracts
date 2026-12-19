@@ -1,12 +1,23 @@
-# C# MCP tool contracts
+# C# MCP tool server for checking text results
 
-**Can a client avoid acting on an empty or failed tool response?**
+This [.NET 10 stdio server](Program.cs) exposes a can_display tool using the C# Model Context Protocol SDK. It validates a tool result before a text-only client shows it to a user.
 
-A contract lab for .NET MCP clients that distinguishes a tool error from a usable result.
+## Run locally
 
-## Scope
+```sh
+dotnet run -- --test
+dotnet build -c Release
+```
 
-This is a companion lab for [modelcontextprotocol/csharp-sdk](https://github.com/modelcontextprotocol/csharp-sdk). The application and its history belong to the upstream contributors. The lab adds synthetic examples, a decision rule and a procedure for evaluating observations. The examples are test inputs, not measured results from a running application. The upstream project does not promise this lab's proposed behavior.
+Configure a local MCP client to launch `dotnet` with the absolute path to `bin/Release/net10.0/Contracts.dll` as its argument. Call `can_display` with a JSON string in the result parameter.
+
+```json
+{"result":"{\"content\":[{\"type\":\"text\",\"text\":\"Ready\"}]}"}
+```
+
+The example returns true. Errors, malformed JSON, blank text and unsupported blocks alone return false. This is a display rule and does not validate every part of the MCP protocol. Logs go to stderr.
+
+## Scenario
 
 ```mermaid
 flowchart TD
@@ -17,28 +28,8 @@ flowchart TD
   D -->|No| F[Flag unsupported result]
 ```
 
-## Try the rule offline
+## Test data and credits
 
-With jq 1.6 or newer, run the following in this directory.
+The examples in [cases.json](cases.json) include both accepted and rejected outcomes. The original jq check is optional. The application runs independently.
 
-```sh
-jq -e -f check.jq cases.json
-```
-
-All 6 cases should match their expected verdicts. A mismatch exits with an error. To evaluate your own observations, copy the JSON, keep each case ID unique and set `expected` to `true` for every outcome that must satisfy the rule. Keep test data fictional.
-
-For this text-only consumer, a usable result contains at least one nonblank text block and no tool error. An omitted isError is treated as false. This is a display policy, not a complete MCP conformance test.
-
-## Collect observations
-
-1. Choose a local client and a text-returning tool from the C# SDK samples. Use only synthetic text.
-2. Capture the tool result, excluding transport headers and private context. Preserve the isError flag and content array when available.
-3. Use the offline fixtures to simulate a tool error that contains explanatory text and a result with only whitespace.
-4. Compare the client display decision with the local rule. Record transport-level failures separately because they have no tool result.
-
-
-Record the upstream revision, runtime, input, observed outcome and any limitations in a separate results file. Never commit credentials, real customer records or raw private traces. If the sample lacks a required observation, record that gap instead of treating it as a pass.
-
-## Attribution
-
-The [upstream project](https://github.com/modelcontextprotocol/csharp-sdk) retains its own license and notices. Follow the linked project README for setup instructions. The offline check needs no cloud services.
+The [upstream project](https://github.com/modelcontextprotocol/csharp-sdk) retains its own license and notices. The implementation here is a separate demonstration using synthetic data. No production service or real transaction is involved.
